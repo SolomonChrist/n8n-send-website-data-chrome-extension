@@ -24,8 +24,14 @@ const TRACKING_PARAM_EXACT = new Set([
   'fbclid', 'gclid', 'dclid', 'gbraid', 'wbraid', 'msclkid', 'twclid', 'ttclid', 'igshid',
   'mc_cid', 'mc_eid', 'mkt_tok', '_hsenc', '_hsmi', 'hsCtaTracking', 'vero_id', 'oly_enc_id',
   'oly_anon_id', 'rb_clickid', 's_kwcid', 'yclid', 'ref', 'ref_src', 'ref_url', 'source',
-  's', 't', 'si', 'feature', 'spm', 'scm'
+  'si', 'feature', 'spm', 'scm'
 ]);
+
+/**
+ * Domain-specific tracking params: 's' and 't' are share-tracking params on x.com / twitter.com
+ * (?s=20&t=...), but are functional on other sites (e.g. YouTube ?t=120s timestamp, WordPress ?s=search).
+ */
+const X_TWITTER_TRACKING_PARAMS = new Set(['s', 't']);
 
 let rawPageData = null;
 let currentPageData = null;
@@ -80,9 +86,9 @@ function maskWebhookUrl(rawUrl) {
 }
 
 /**
- * Helper: Check if a query parameter key is a known tracking parameter
+ * Helper: Check if a query parameter key is a known tracking parameter (with hostname-aware rules)
  */
-function isTrackingParam(key) {
+function isTrackingParam(key, hostname = '') {
   const lower = String(key || '').toLowerCase();
   if (
     lower.startsWith('utm_') ||
@@ -93,6 +99,10 @@ function isTrackingParam(key) {
     lower.startsWith('_gl')
   ) {
     return true;
+  }
+  if (X_TWITTER_TRACKING_PARAMS.has(lower)) {
+    const host = String(hostname || '').toLowerCase();
+    return host === 'x.com' || host.endsWith('.x.com') || host === 'twitter.com' || host.endsWith('.twitter.com');
   }
   return TRACKING_PARAM_EXACT.has(lower);
 }
@@ -112,7 +122,7 @@ function cleanUrlByMode(rawUrl, mode) {
     if (mode === 'tracking') {
       const keysToDelete = [];
       u.searchParams.forEach((_, k) => {
-        if (isTrackingParam(k)) keysToDelete.push(k);
+        if (isTrackingParam(k, u.hostname)) keysToDelete.push(k);
       });
       keysToDelete.forEach((k) => u.searchParams.delete(k));
       u.hash = '';

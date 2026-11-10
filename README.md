@@ -26,7 +26,7 @@ A fast, lightweight Chrome Extension (Manifest V3) that sends **passive, non-scr
 - **Built-In "Copy All for AI" & n8n Expression Cheatsheet**:
   - Click **`n8n Expressions`** to copy individual expressions (`{{ $json.body.page.canonicalUrl }}`, `{{ $json.body.userNotes }}`, etc.) or click **`Copy All for AI`** to copy a complete, ready-to-paste prompt block for your next n8n AI Agent / OpenAI / Anthropic node.
 - **URL Query Parameter Privacy & Deduplication**:
-  - Automatically strips tracking parameters (`utm_*`, `fbclid`, `gclid`, `s`, etc.) from `page.canonicalUrl` (and `page.url` by default), with a setting or 1-click **`Strip ?params`** button to strip **all** query parameters (such as reset tokens or signed share links) before sending to n8n or saving to local history.
+  - Automatically strips tracking parameters (`utm_*`, `fbclid`, `gclid`, and `s`/`t` on X/Twitter) from `page.canonicalUrl` (and `page.url` by default) while preserving functional parameters like YouTube `?t=` timestamps or WordPress `?s=` search queries. Includes a setting or 1-click **`Strip ?params`** button to strip **all** query parameters (such as reset tokens or signed share links) before sending to n8n or saving to local history.
 - **Automatic Local Backup History**:
   - Every send attempt (both `Sent` and `Failed`) is automatically backed up to `chrome.storage.local` on your system (with secret webhook URL paths masked in history exports).
   - Browse, search, inspect the exact JSON payload, **Resend/Retry** any item to n8n, or **Export** your entire history as a `.json` backup file (`n8n-website-history-backup-YYYY-MM-DD.json`).
@@ -57,7 +57,7 @@ A fast, lightweight Chrome Extension (Manifest V3) that sends **passive, non-scr
    - While articles and blogs usually have rich `<meta>` and OpenGraph descriptions, **X and LinkedIn posts often have thin or generic meta tags**. When capturing a post on X or LinkedIn, **highlight the post text on the page before clicking the extension icon** so the full post content is sent inside `{{ $json.body.selectedText }}`.
 3. **Stripping Sensitive Query Parameters (`?token=...`, Signed URLs)**:
    - In **Settings &rarr; URL Query Parameter Privacy**, you can choose between:
-     - **Strip Tracking Params Only (Default)**: Removes `utm_*`, `fbclid`, `gclid`, `s`, etc., while preserving functional params like YouTube `?v=...`.
+     - **Strip Tracking Params Only (Default)**: Removes `utm_*`, `fbclid`, `gclid`, and X/Twitter `s`/`t` share params, while preserving functional params like YouTube `?v=...&t=120s` or WordPress `?s=...`.
      - **Strip ALL Query Params**: Removes all `?query` strings and `#hash` fragments before sending to n8n and before saving to local history.
    - You can also click the **`Strip ?params`** pill directly on the popup's Website Card anytime a URL has query parameters.
 
